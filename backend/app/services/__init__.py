@@ -10,6 +10,7 @@ from app.services.material import MaterialService
 from app.services.environment import EnvironmentService
 from app.services.exhibition import ExhibitionService
 from app.services.insurance import InsuranceService
+from app.services.insurance_change import InsuranceChangeService
 from app.services.transportation import TransportationService
 from app.services.photogrammetry import PhotogrammetryService
 from app.services.research import ResearchService
@@ -32,6 +33,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "environment": EnvironmentService(),
     "exhibition": ExhibitionService(),
     "insurance": InsuranceService(),
+    "insurance_change": InsuranceChangeService(),
     "transportation": TransportationService(),
     "photogrammetry": PhotogrammetryService(),
     "research": ResearchService(),

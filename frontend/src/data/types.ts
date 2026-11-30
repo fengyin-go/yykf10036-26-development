@@ -14,6 +14,8 @@ export type ModuleMeta = {
   entity: string
   desc: string
   fields: string[]
+  /** 登记表单字段；缺省时与 fields 相同。系统回写字段（如借出回执）不放进表单。 */
+  formFields?: string[]
   statuses: string[]
   actions: string[]
   actionTargets: Record<string, string>

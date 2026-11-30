@@ -21,11 +21,13 @@ def cross_module_summary() -> dict[str, Any]:
     plan_svc = service_for("restoration_plan")
     rt_svc = service_for("risk_control")
     mat_svc = service_for("material")
+    chg_svc = service_for("insurance_change")
 
     confirmed_evals = eval_svc.get_confirmed_evals() if eval_svc and hasattr(eval_svc,'get_confirmed_evals') else []
     approved_plans = plan_svc.get_approved_plans() if plan_svc and hasattr(plan_svc,'get_approved_plans') else []
     low_stock = mat_svc.check_low_stock() if mat_svc and hasattr(mat_svc,'check_low_stock') else []
     active_risks = rt_svc.active_risks() if rt_svc and hasattr(rt_svc,'active_risks') else []
+    pending_changes = chg_svc.pending_changes() if chg_svc and hasattr(chg_svc,'pending_changes') else []
 
     return {"modules": modules,
             "cross_links": [{"from": "condition_eval", "to": "restoration_plan", "count": len(confirmed_evals),
@@ -35,7 +37,9 @@ def cross_module_summary() -> dict[str, Any]:
                            {"from": "restoration_plan", "to": "material", "count": len(approved_plans),
                             "desc": "已批准方案需材料领用"},
                            {"from": "environment", "to": "risk_control", "count": len(active_risks),
-                            "desc": "环境监测异常触发风险"}],
+                            "desc": "环境监测异常触发风险"},
+                           {"from": "insurance_change", "to": "loan_manage", "count": len(pending_changes),
+                            "desc": "待核保换签需核保后借展才能签收"}],
             "alerts": [{"type": "low_stock", "count": len(low_stock),
                         "message": f"{len(low_stock)}种材料储量不足" if low_stock else "材料储量正常"},
                        {"type": "active_risks", "count": len(active_risks),
@@ -108,11 +112,13 @@ def exhibition_transport(exhibit_id: int) -> dict[str, Any]:
 
 @router.get("/loan-insurance/{relic_name}")
 def loan_insurance(relic_name: str) -> dict[str, Any]:
-    """借展管理→保险状态校验。"""
+    """借展管理→保险状态校验：有效保单、待核保换签与能否继续签收。"""
     svc = service_for("loan_manage")
     if not svc or not hasattr(svc, 'check_insurance_active'):
         raise HTTPException(404, "必需模块不存在或方法未实现")
     result = {"relic": relic_name, "insurance_active": svc.check_insurance_active(relic_name)}
+    if hasattr(svc, 'handover_context'):
+        result.update(svc.handover_context(relic_name))
     return result
 
 

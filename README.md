@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              19个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -58,10 +58,16 @@ npm run dev
 | 环境监测 | `environment` | 监测记录 | 监测区域、温度、湿度 |
 | 展出管理 | `exhibition` | 展品 | 展品名称、展出地点、起止日期 |
 | 保险登记 | `insurance` | 保险单 | 保险单号、承保文物、保额 |
+| 承保更换 | `insurance_change` | 更换记录 | 更换单号、原保险单号、新承保公司 |
 | 运输记录 | `transportation` | 运输单 | 运输编号、文物名称、起运地点 |
 | 影像采集 | `photogrammetry` | 采集记录 | 采集对象、采集方式、分辨率 |
 | 研究记录 | `research` | 研究课题 | 研究课题、研究文物、研究人员 |
 | 借展管理 | `loan_manage` | 借展单 | 借展单位、借展文物、借展期限 |
+
+承保更换与借展签收联动：保险登记页的「续保办理」会为已投保保单生成承保更换记录（草稿），
+也可在承保更换页直接登记并变更承保公司；「提交换签」后记录进入待核保，借展管理页对应文物的
+待签收交接会挂起并显示待核换签单号；「确认承保」后原保单到期、新保单生效，签收交接按当前有效
+保单签出回执并回写保险登记，已签旧回执不能被新借展沿用。
 | 专家会审 | `expert_review` | 会审记录 | 会审主题、参与专家、会审日期 |
 | 档案归档 | `archive_doc` | 档案 | 档案编号、档案类型、关联文物 |
 | 捐赠记录 | `donation` | 捐赠单 | 捐赠方、捐赠文物、评估价值 |
